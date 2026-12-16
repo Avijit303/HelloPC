@@ -60,3 +60,4 @@ Run Ollama locally with qwen2.5:1.5b installed. The voice launcher works indepen
 Click **Ask AI** for typed chat. The voice trigger enables **Listen after reply** by default. Turn it off to speak one question at a time. Clear memory removes the last four exchanges kept in RAM between chats. Closing the app also clears them. Only text goes to the local Ollama endpoint at 127.0.0.1:11434. The assistant has no browsing or command execution tools. Check important answers independently.
 
 For an optional integration test, run `.\bin\Tests.exe --test ai` after building. This prints two local answers to check follow-up context.
+The animated orb responds to microphone levels while listening, moves faster while thinking, pulses pink during speech and rests when idle.

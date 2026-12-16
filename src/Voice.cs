@@ -25,6 +25,7 @@ class Voice : Form
     TextBox search = new TextBox();
     NotifyIcon tray = new NotifyIcon();
     DateTime next;
+    readonly VoiceOrb orb = new VoiceOrb();
     SpeechRecognitionEngine engine;
     Label status = new Label(), last = new Label();
     Button listen = new Button();
@@ -173,6 +174,7 @@ class Voice : Form
     {
         var e = engine;
         engine = null;
+        orb.SetPhase(Phase.Quiet);
         if (e != null)
             e.Dispose();
         status.Text = "Microphone off";
@@ -191,6 +193,7 @@ class Voice : Form
         try
         {
             engine = Build();
+            engine.AudioLevelUpdated += (s,a) => { if(s==engine) orb.Meter(a.AudioLevel); };
             engine.SetInputToDefaultAudioDevice();
             engine.SpeechRecognized += (s, a) => BeginInvoke((Action)delegate
             {
@@ -221,6 +224,7 @@ class Voice : Form
                     });
             };
             engine.RecognizeAsync(RecognizeMode.Multiple);
+            orb.SetPhase(Phase.Listening);
             status.Text = "Listening in English";
             listen.Text = "Stop listening";
             last.Text = "Try saying " + profile.Wake + " open calculator";
@@ -280,8 +284,16 @@ class Voice : Form
         FormBorderStyle = FormBorderStyle.FixedSingle;
         MaximizeBox = false;
         StartPosition = FormStartPosition.CenterScreen;
-        status.Font = new Font("Segoe UI", 18, FontStyle.Bold);
-        Put(status, "Starting", 20, 16, 300, 45);
+
+        Put(orb, "", 0, 0, 118, 118);
+        status.Font = new Font("Segoe UI", 13, FontStyle.Bold);
+        Put(status, "Starting", 122, 18, 220, 35);
+        status.ForeColor = Color.White;
+        last.ForeColor = Color.LightSteelBlue;
+        status.BackColor = last.BackColor = VoiceOrb.Night;
+        var header = new Panel { BackColor = VoiceOrb.Night };
+        Put(header, "", 0, 0, 510, 118);
+        header.SendToBack();
         listen = Btn("Start listening", 320, 16, 170, delegate
         {
             if (engine == null)
@@ -289,7 +301,9 @@ class Voice : Form
             else
                 Stop();
         });
-        Put(last, "", 22, 68, 468, 68);
+        Put(last, "", 122, 62, 382, 55);
+        last.BringToFront();
+        listen.BringToFront();
         Put(search, "", 22, 136, 310, 30);
         search.TextChanged += delegate
         {
@@ -459,5 +473,6 @@ class Voice : Form
         }
     }
 }
+
 
 

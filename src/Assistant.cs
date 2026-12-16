@@ -44,6 +44,7 @@ internal sealed class Conversation
 
 internal sealed class Assistant : Form
 {
+    readonly VoiceOrb orb = new VoiceOrb();
     readonly Conversation chat;
     readonly HttpClient client=Conversation.Connect();
     SpeechRecognitionEngine mic;
@@ -60,11 +61,15 @@ internal sealed class Assistant : Form
         Text="Hello PC   /   Local assistant";
         Font=new Font("Segoe UI",11);
         BackColor=Color.White;
-        ClientSize=new Size(550,425);
+        ClientSize=new Size(550,606);
         StartPosition=FormStartPosition.CenterParent;
         FormBorderStyle=FormBorderStyle.FixedDialog;
         MaximizeBox=MinimizeBox=false;
-        Place(state,"Ask a question or follow up",20,18,510,35);
+        Place(orb,"",0,0,550,181);
+        Place(state,"Ask a question or follow up",0,181,550,42);
+        state.TextAlign=ContentAlignment.MiddleCenter;
+        state.ForeColor=Color.White;
+        state.BackColor=VoiceOrb.Night;
         Place(input,"",20,60,410,35);
         input.MaxLength=2000;
         Place(send,"Send",440,56,90,38);
@@ -95,11 +100,12 @@ internal sealed class Assistant : Form
     }
     void Place(Control c,string text,int x,int y,int w,int h)
     {
-        c.Text=text;c.SetBounds(x,y,w,h);Controls.Add(c);
+        c.Text=text;c.SetBounds(x,(c==orb || c==state)?y:y+181,w,h);Controls.Add(c);
     }
     void Busy(bool value,string text)
     {
         busy=value;
+        if(!busy)orb.SetPhase(Phase.Quiet);
         state.Text=text;
         talk.Enabled=send.Enabled=input.Enabled=reset.Enabled=!value;
     }
@@ -121,6 +127,7 @@ internal sealed class Assistant : Form
         try
         {
             mic=Dictation();
+            mic.AudioLevelUpdated+=(s,a)=>{if(s==mic)orb.Meter(a.AudioLevel);};
             mic.SetInputToDefaultAudioDevice();
             mic.InitialSilenceTimeout=TimeSpan.FromSeconds(10);
             mic.RecognizeCompleted+=(s,a)=>{
@@ -137,6 +144,7 @@ internal sealed class Assistant : Form
                 });
             };
             mic.RecognizeAsync(RecognizeMode.Single);
+            orb.SetPhase(Phase.Listening);
             state.Text="Listening - ask now or say Back to commands";
         }
         catch {ReleaseMic();Busy(false,"Dictation unavailable. Type your question instead.");}
@@ -151,6 +159,7 @@ internal sealed class Assistant : Form
     {
         string question=input.Text.Trim();
         if(busy || question=="")return;
+        orb.SetPhase(Phase.Thinking);
         Busy(true,"Thinking with local Qwen...");
         output.Clear();
         try {string reply=await chat.Ask(question,client);if(closed)return;output.Text=reply;}
@@ -165,9 +174,11 @@ internal sealed class Assistant : Form
                 speaker.SpeakCompleted+=(s,e)=>{if(!closed)BeginInvoke((Action)(()=>Ready()));};
             }
             state.Text="Reading answer aloud";
+            orb.SetPhase(Phase.Speaking);
             speaker.SpeakAsync(output.Text);
         }
         catch {Busy(false,"Audio unavailable. Read the answer below.");}
     }
 }
+
 
