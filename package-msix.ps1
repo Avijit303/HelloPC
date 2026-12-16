@@ -114,7 +114,11 @@ $password = ConvertTo-SecureString $plainPassword -AsPlainText -Force
 try {
     Export-PfxCertificate -Cert $certificate -FilePath $pfxPath -Password $password | Out-Null
     Write-Host 'Exported temporary signing key'
-    Export-Certificate -Cert $certificate -FilePath $cerPath -Force | Out-Null
+    [System.IO.File]::WriteAllBytes(
+        $cerPath,
+        $certificate.Export([System.Security.Cryptography.X509Certificates.X509ContentType]::Cert)
+    )
+    Write-Host 'Exported public certificate'
     Import-Certificate -FilePath $cerPath -CertStoreLocation Cert:\CurrentUser\Root | Out-Null
     Import-Certificate -FilePath $cerPath -CertStoreLocation Cert:\CurrentUser\TrustedPeople | Out-Null
     & $signTool sign /fd SHA256 /f $pfxPath /p $plainPassword $msix
