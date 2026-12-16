@@ -12,6 +12,4 @@ foreach($type in 'exe','winexe'){
 }
 & .\bin\Tests.exe --test
 if($LASTEXITCODE){throw 'Tests failed'}
-Compress-Archive -Path bin\HelloPC.exe,bin\commands.txt,README.md -DestinationPath bin\HelloPC-Windows.zip -Force
-
-
+Compress-Archive -Path bin\HelloPC.exe,bin\commands.txt,README.md,assets -DestinationPath bin\HelloPC-Windows.zip -Force

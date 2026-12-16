@@ -1,6 +1,15 @@
-# Hello PC
+![Hello PC for Windows. The voice orb moves through listening, thinking and speaking.](assets/hello-pc.gif)
 
-A Windows voice launcher built with C#, Windows Forms and System.Speech. Say **Hello PC start coding** to open GitHub, File Explorer and Notepad in sequence.
+<p align="center">
+  <a href="#run-on-windows"><strong>Get started</strong></a> &nbsp; · &nbsp;
+  <a href="#local-ai-conversation">Talk to the assistant</a> &nbsp; · &nbsp;
+  <a href="#customize">Customize commands</a> &nbsp; · &nbsp;
+  <a href="#build-from-source">Build from source</a>
+</p>
+
+**“Hello PC, start coding.”** Open GitHub, File Explorer and Notepad with one phrase.
+
+**“Hello PC, ask assistant.”** Wait for the listening prompt, then ask a question. With Ollama running locally, you can hear the answer and ask a follow-up without repeating the wake phrase.
 
 ## Run on Windows
 
@@ -60,4 +69,3 @@ Run Ollama locally with qwen2.5:1.5b installed. The voice launcher works indepen
 Click **Ask AI** for typed chat. The voice trigger enables **Listen after reply** by default. Turn it off to speak one question at a time. Clear memory removes the last four exchanges kept in RAM between chats. Closing the app also clears them. Only text goes to the local Ollama endpoint at 127.0.0.1:11434. The assistant has no browsing or command execution tools. Check important answers independently.
 
 For an optional integration test, run `.\bin\Tests.exe --test ai` after building. This prints two local answers to check follow-up context.
-The animated orb responds to microphone levels while listening, moves faster while thinking, pulses pink during speech and rests when idle.
