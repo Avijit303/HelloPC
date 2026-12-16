@@ -47,3 +47,16 @@ The build uses the 64-bit .NET Framework compiler, tests phrase matching, routin
 ## Troubleshooting
 
 If listening fails, check **Microphone privacy** for desktop app access and **Sound settings** for the default input device. Check the default language in Windows Speech Recognition. If a phrase is missing, check the Start menu shortcut or add an app entry. To test reload, add an invalid line while listening and confirm the previous list remains available. Fix the line, save and reload.
+
+## Local AI conversation
+
+Run Ollama locally with qwen2.5:1.5b installed. The voice launcher works independently if Ollama is unavailable. On a new machine with Ollama installed, run `ollama pull qwen2.5:1.5b` once.
+
+1. Say **Hello PC ask assistant**. Pause until the dialog displays Listening.
+2. Ask **Why is the sky blue?** Wait for the spoken answer.
+3. When Listening returns, say **Explain that more simply**. No wake phrase is needed in the dialog.
+4. Say **Back to commands** while listening, click that button or press Escape. If listening times out, click Speak to try again.
+
+Click **Ask AI** for typed chat. The voice trigger enables **Listen after reply** by default. Turn it off to speak one question at a time. Clear memory removes the last four exchanges kept in RAM between chats. Closing the app also clears them. Only text goes to the local Ollama endpoint at 127.0.0.1:11434. The assistant has no browsing or command execution tools. Check important answers independently.
+
+For an optional integration test, run `.\bin\Tests.exe --test ai` after building. This prints two local answers to check follow-up context.

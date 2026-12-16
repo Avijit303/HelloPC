@@ -7,9 +7,10 @@ Copy-Item commands.txt bin -Force
 $compiler="$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 foreach($type in 'exe','winexe'){
  $file=if($type -eq 'exe'){'bin\Tests.exe'}else{'bin\HelloPC.exe'}
- & $compiler /nologo /optimize+ /target:$type /out:$file /reference:$dll src\Profile.cs src\Voice.cs
+ & $compiler /nologo /optimize+ /target:$type /out:$file /reference:$dll /reference:System.Net.Http.dll /reference:System.Web.Extensions.dll src\Assistant.cs src\Profile.cs src\Voice.cs
  if($LASTEXITCODE){throw 'Compilation failed'}
 }
 & .\bin\Tests.exe --test
 if($LASTEXITCODE){throw 'Tests failed'}
 Compress-Archive -Path bin\HelloPC.exe,bin\commands.txt,README.md -DestinationPath bin\HelloPC-Windows.zip -Force
+

@@ -87,7 +87,20 @@ class Voice : Form
         profile.Add("next track", "Skip track", () => Media(176));
         profile.Add("show commands", "Restore window", Restore);
         profile.Add("stop listening", "Release microphone", Stop);
+        profile.Add("ask assistant", "Ask local Qwen a question", () => Ask(true));
         profile.Read(lines, path => Process.Start(path));
+    }
+
+    Assistant activeChat;
+    bool resumeCommands;
+    readonly Conversation conversation = new Conversation();
+    void Ask(bool voice)
+    {
+        resumeCommands = engine != null;
+        Stop();
+        Restore();
+        try { using (activeChat = new Assistant(conversation,voice)) activeChat.ShowDialog(this); }
+        finally { activeChat = null; if (resumeCommands) Start(); }
     }
 
     void Restore()
@@ -282,7 +295,7 @@ class Voice : Form
         {
             Filter();
         };
-        Put(new Label(), "Filter phrases", 345, 138, 145, 28);
+        Btn("Ask AI", 345, 130, 142, () => Ask(false));
         Put(list, "", 22, 174, 466, 286);
         list.Sorted = true;
         list.SelectedIndexChanged += delegate
@@ -341,7 +354,11 @@ class Voice : Form
         };
         tray.ContextMenu = new ContextMenu();
         tray.ContextMenu.MenuItems.Add("Show", (s, e) => Restore());
-        tray.ContextMenu.MenuItems.Add("Stop listening", (s, e) => Stop());
+        tray.ContextMenu.MenuItems.Add("Stop listening", (s, e) => {
+            resumeCommands = false;
+            if(activeChat != null) activeChat.Close();
+            Stop();
+        });
         tray.ContextMenu.MenuItems.Add("Exit", (s, e) => Close());
         Shown += delegate
         {
@@ -403,7 +420,16 @@ class Voice : Form
                     }
 
                     Console.WriteLine(v.profile.Actions.Count + " phrases; profile tests passed");
-                    if (args.Length > 1)
+                    if (args.Length > 1 && args[1]=="ai")
+                    {
+                        using(var client=Conversation.Connect())
+                        {
+                            var chat=new Conversation();
+                            Console.WriteLine(chat.Ask("What is two plus two?",client).GetAwaiter().GetResult());
+                            Console.WriteLine(chat.Ask("Double that result.",client).GetAwaiter().GetResult());
+                        }
+                    }
+                    if (args.Length > 1 && args[1]=="speech")
                         using (var e = v.Build())
                         {
                             foreach (var p in v.profile.Phrases())
@@ -413,7 +439,7 @@ class Voice : Form
                                     throw new Exception(p);
                             }
 
-                            Console.WriteLine("Speech simulation passed");
+                            using(var d=Assistant.Dictation()) Console.WriteLine("Dictation loaded; speech simulation passed");
                         }
 
                     return 0;
@@ -433,3 +459,5 @@ class Voice : Form
         }
     }
 }
+
+
