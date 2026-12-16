@@ -1,7 +1,18 @@
 name: Windows build
-on: [push, pull_request]
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Four-part MSIX version
+        required: true
+        default: '1.0.0.0'
+        type: string
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: windows-latest
@@ -9,7 +20,43 @@ jobs:
       - uses: actions/checkout@v4
       - shell: powershell
         run: .\build.ps1
+      - name: Build test-signed MSIX
+        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+        shell: powershell
+        env:
+          PACKAGE_VERSION: ${{ inputs.version }}
+        run: |
+          if ($env:GITHUB_EVENT_NAME -eq 'workflow_dispatch') {
+            $version = $env:PACKAGE_VERSION
+          } else {
+            if ($env:GITHUB_REF_NAME -notmatch '^v(\d+)\.(\d+)\.(\d+)$') {
+              throw 'Release tags must use the vMAJOR.MINOR.PATCH format'
+            }
+            $version = "$($Matches[1]).$($Matches[2]).$($Matches[3]).0"
+          }
+          if ($version -notmatch '^\d+\.\d+\.\d+\.\d+$') {
+            throw 'MSIX versions must have four numeric components'
+          }
+          .\package-msix.ps1 -Version $version
       - uses: actions/upload-artifact@v4
         with:
           name: HelloPC-Windows
           path: bin/HelloPC-Windows.zip
+      - name: Upload MSIX build artifact
+        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: HelloPC-MSIX
+          path: |
+            bin/HelloPC.msix
+            bin/HelloPC-test.cer
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$env:GITHUB_REF_NAME" --verify-tag `
+            bin/HelloPC-Windows.zip bin/HelloPC.msix bin/HelloPC-test.cer `
+            --title "Hello PC $env:GITHUB_REF_NAME" `
+            --notes "Windows ZIP and test-signed MSIX. Import the accompanying certificate into Current User > Trusted People before installing the MSIX."

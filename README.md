@@ -20,6 +20,8 @@
 
 Requires 64-bit Windows with .NET Framework 4.8, an English default desktop speech recognizer and a working default microphone. Tested with simulated speech on Windows 10 using English (UK). Available app shortcuts vary by machine. This app runs during a signed-in session and cannot power on or unlock a PC.
 
+Tagged GitHub releases include a test-signed MSIX alongside the Windows ZIP. To install it, import the matching `HelloPC-test.cer` into **Current User > Trusted People** before opening the MSIX. Only trust certificates from a release you have verified; this test certificate is not a production publisher certificate.
+
 ## Customize
 
 Click **Edit commands**, save in Notepad, then click **Reload**. The first launch copies the bundled defaults into %APPDATA%\HelloPC\commands.txt. Changes go in that personal copy. Back it up and rename it while the app is closed to restore defaults.
