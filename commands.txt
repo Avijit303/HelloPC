@@ -1,0 +1,14 @@
+# Edit a copy in AppData via the Edit commands button. Use English words.
+wake | hello PC
+confidence | 0.72
+site | open github | https://github.com/
+site | open youtube | https://www.youtube.com/
+site | open gmail | https://mail.google.com/
+site | open google | https://www.google.com/
+site | open facebook | https://www.facebook.com/
+site | open whatsapp | https://web.whatsapp.com/
+site | open chatgpt | https://chatgpt.com/
+site | open my repositories | https://github.com/dashboard/repositories
+# Run several commands in order
+routine | start coding | open github, open files, open notepad
+# app | open my editor | C:\Tools\Editor.exe
